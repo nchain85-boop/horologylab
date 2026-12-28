@@ -9,7 +9,7 @@ from shapely import affinity as A
 sys.path.insert(0, 'blender')
 from layout import *
 
-M = {k: i for i, k in enumerate('perlage geneva gold steel blue ruby lume ink spring satin titan rhodium'.split())}
+M = {k: i for i, k in enumerate('perlage geneva gold steel blue ruby lume ink spring satin titan rhodium case dial leather stitch gasket glass pale suede'.split())}
 P = {}  # part name -> list of (pos, normal, material, finish centre, triangles)
 
 # ---- meshes ---------------------------------------------------------------
@@ -150,7 +150,7 @@ jewel('bridge', *T3, TOP, .62); jewel('bridge', *R, TOP, .5)
 s = ring(5.72, 6.55); plate('bridge', A.translate(s, *K), 2.95, 3.2, 'satin', .05, K)
 for a in (150, 30, 208, 332): x, y = pol(6.35, math.radians(a)); post('bridge', K[0] + x, K[1] + y, -1.2 if a > 180 else 2.6, 3.0, .3, 'rhodium')
 for i in range(60):
-    a = i * pi / 30; r0 = 5.86 if i % 5 == 0 else 6.1; plate('print', A.translate(taper(pol(r0, a), pol(6.4, a), *(2 * [.09 if i % 5 == 0 else .045])), *K), 3.2, 3.215, 'ink', .001)
+    a = i * pi / 30; r0 = 5.86 if i % 5 == 0 else 6.1; plate('printb', A.translate(taper(pol(r0, a), pol(6.4, a), *(2 * [.09 if i % 5 == 0 else .045])), *K), 3.2, 3.215, 'ink', .001)
 
 # chapter ring
 plate('ring', ring(15.7, 18.2, n=60), 2.7, 3.35, 'satin', .16)
@@ -172,8 +172,8 @@ for i in range(12):
 a0, a1 = map(math.radians, (RES_A0, RES_A1)); arc = Polygon([pol(3.5, a) for a in np.linspace(a0 + .1, a1 - .1, 60)] + [pol(4.7, a) for a in np.linspace(a1 - .07, a0 + .07, 60)])
 plate('bridge', A.translate(arc, *R), 2.95, 3.2, 'satin', .05, R)
 for i in range(25):
-    a = a0 + (a1 - a0) * i / 24; big = i % 8 == 0; plate('print', A.translate(taper(pol(3.62, a), pol(4.12 if big else 3.85, a), *(2 * [.1 if big else .05])), *R), 3.2, 3.215, 'ink', .001)
-    if big: x, y = pol(4.42, a); text('print', str(i * 3), R[0] + x, R[1] + y, 3.2, .62, 0)
+    a = a0 + (a1 - a0) * i / 24; big = i % 8 == 0; plate('printb', A.translate(taper(pol(3.62, a), pol(4.12 if big else 3.85, a), *(2 * [.1 if big else .05])), *R), 3.2, 3.215, 'ink', .001)
+    if big: x, y = pol(4.42, a); text('printb', str(i * 3), R[0] + x, R[1] + y, 3.2, .62, 0)
 for a in (RES_A0 + 14, RES_A1 - 14): x, y = pol(3.9, math.radians(a)); post('bridge', R[0] + x, R[1] + y, -1.2, 3.0, .3, 'rhodium')
 
 # ---- power ---------------------------------------------------------------
@@ -193,7 +193,7 @@ n = 44; fl = Polygon([pol(4.2 + .17 * (1 if (i % 4) in (1, 2) else -1), 2 * pi *
 xplate('crown', fl, 19.6, 23.6, 'titan', .22)
 lathe('crown', [(2.6, 18.5), (2.6, 19.3), (3.7, 19.35), (3.9, 19.62)], 'titan', n=60, axis='x')
 lathe('crown', [(3.92, 23.55), (3.75, 23.8), (3.0, 24.05), (1.6, 24.2), (0, 24.25)], 'titan', n=60, axis='x', sharp=40)
-lathe('crown', [(.6, 11.2), (.6, 18.6)], 'steel', n=24, axis='x'); xplate('crown', gear(14, .16, True), 12.6, 14.2, 'steel', .08); lathe('crown', [(.9, 14.2), (.9, 14.7), (.6, 14.8)], 'steel', n=24, axis='x')
+lathe('stem', [(.6, 11.2), (.6, 20.6)], 'steel', n=24, axis='x'); xplate('stem', gear(14, .16, True), 12.6, 14.2, 'steel', .08); lathe('stem', [(.9, 14.2), (.9, 14.7), (.6, 14.8)], 'steel', n=24, axis='x')
 lathe('ring', [(2.1, 17.4), (2.1, 18.35), (1.9, 18.45), (.7, 18.45)], 'titan', n=48, axis='x', z=STEM_Z)
 
 # ---- going train ----------------------------------------------------------
@@ -256,15 +256,98 @@ hand('hour', 9.6, 1.75, 4.85, 5.08, 1.15, 2.6, 4.9, 8.6); hand('minute', 15.1, 1
 lathe('minute', [(.72, 5.55), (.72, 5.75), (.6, 5.86), (0, 5.9)], 'steel', n=32)
 s = Polygon([(-.13, -1.2), (.13, -1.2), (.1, 0), (.05, 3.75), (-.05, 3.75), (-.1, 0)]).union(disc(.42)); plate('reserve', fillet(s, .15), 3.4, 3.56, 'blue', .04); post('reserve', 0, 0, 2.6, 3.7, .2)
 
+
+# ---- the case ---------------------------------------------------------------
+lathe('case', [(18.35, 2.9), (18.35, -3.2), (19.9, -3.2), (20.35, -2.9), (20.75, -1.4), (20.75, 1.4), (20.4, 2.75), (20.2, 3.0), (18.35, 3.0)], 'case', n=140, sharp=24)
+for sx in (1, -1):
+    for sy in (1, -1):
+        prof = [(13.4, 2.45), (18.6, 2.55), (21.4, 1.9), (23.6, .2), (24.9, -2.4), (25.2, -4.3), (24.7, -4.75), (23.9, -4.4), (22.4, -3.4), (19.5, -3.0), (13.4, -3.0)]
+        g = Polygon(prof).buffer(-.35, quad_segs=6).buffer(.35, quad_segs=6); plate('_', g, 9.75, 13.2, 'case', .38)
+        for q in P.pop('_'):
+            pos = np.stack([q[0][:, 2] * sx, q[0][:, 0] * sy, q[0][:, 1]], 1); nor = np.stack([q[1][:, 2] * sx, q[1][:, 0] * sy, q[1][:, 1]], 1); tri = q[4] if sx * sy > 0 else q[4][:, ::-1]; P['case'].append((pos, nor, q[2], q[3], tri))
+        lathe('case', [(.62, 13.0), (.62, 13.32), (.5, 13.42), (0, 13.42)] if sx > 0 else [(0, -13.42), (.5, -13.42), (.62, -13.32), (.62, -13.0)], 'steel', (0, 22.6 * sy), 20, axis='x', z=-1.6)
+lathe('case', [(2.5, 20.0), (2.5, 20.95), (2.3, 21.1), (.7, 21.1)], 'case', n=48, axis='x', z=STEM_Z)
+lathe('bezel', [(18.3, 3.05), (20.3, 3.05), (20.6, 3.3), (20.6, 3.75), (20.2, 4.35), (18.75, 5.55), (18.45, 5.6), (18.3, 5.45), (18.3, 3.05)], 'case', n=140, sharp=22)
+lathe('crystal', [(18.3, 3.7), (18.3, 5.5), (18.05, 5.95)] + [(17.9 * cos(t), 5.95 + 2.1 * sin(t) ** 1.0) for t in np.linspace(.08, pi / 2, 14)], 'glass', n=96, sharp=50)
+def oring(name, R, z, r=.36, n=96, axis='z', x=0):
+    prof = [(R + r * cos(t), (x if axis == 'x' else 0) + r * sin(t)) for t in np.linspace(-pi, pi, 13)]; lathe(name, prof, 'gasket', n=n, sharp=60, axis=axis, z=STEM_Z if axis == 'x' else z)
+oring('sealtop', 18.62, 3.0); oring('sealback', 18.6, -3.3); oring('sealcrown', 2.0, 0, .3, 40, 'x', 21.3)
+lathe('back', [(14.2, -3.35), (14.2, -4.4), (14.4, -4.6), (18.9, -4.6), (19.5, -4.2), (19.5, -3.45), (19.3, -3.3), (14.4, -3.3), (14.2, -3.35)], 'case', n=120, sharp=24)
+for i in range(6): x, y = pol(16.9, pi / 6 + i * pi / 3); plate('back', disc(.75, x, y).difference(box(x - 1, y - .1, x + 1, y + .1)), -3.34, -3.2, 'steel', .04, (x, y))
+for i in range(6):
+    x, y = pol(16.9, i * pi / 3); text('back', ('HL 01', '72 H', '28,800', '300 M', '4 HZ', '1 / 72')[i], x, y, -3.28, 1.25, math.degrees(i * pi / 3) - 90, 'ink', .02)
+lathe('backglass', [(14.15, -3.9), (0, -3.9)], 'glass', n=60)
+
+# ---- solid dials --------------------------------------------------------------
+d = disc(15.62, n=50).difference(disc(6.75, *K)).difference(disc(4.95, *R)).difference(disc(.75)); plate('dial', d, 3.92, 4.16, 'dial', .07)
+for c, q in ((K, 6.75), (R, 4.95)): plate('dialrim', ring(q - .02, q + .32, *c).intersection(disc(15.6, n=50)), 3.98, 4.24, 'steel', .07, c)
+text('dialprint', 'HOROLOGY LAB', 0, 9.9, 4.175, 1.5, track=1.12, mat='pale', h=.02); text('dialprint', 'Tourbillon', 0, 8.1, 4.175, .92, mat='pale', h=.02)
+for i in range(60): a = i * pi / 30; ok = disc(.3, *pol(14.9, a)).within(d); ok and plate('dialprint', taper(pol(14.6 if i % 5 else 14.1, a), pol(15.2, a), *(2 * [.05 if i % 5 else .1])), 4.165, 4.18, 'pale', .001)
+
+# ---- leather --------------------------------------------------------------------
+def sheet(name, half, y0, y1, top, thick, mat, under=None, ny=40, nx=16, puff=.0, corner=0., edge=.9):
+    """A padded strip lying along y. half(y) is its half width, top(y) its height."""
+    nx2 = nx + 1; v, f = [], []; ys = np.linspace(y0, y1, ny + 1)
+    if corner: ys = np.unique(np.concatenate([ys, y1 - corner * (1 - np.sin(np.linspace(0, pi / 2, 9))), y0 + corner * (1 - np.sin(np.linspace(0, pi / 2, 9)))]))
+    def hw(y):
+        h = half(y)
+        for e, q in ((y1 - y, 1), (y - y0, 1)):
+            if corner and e < corner: h -= corner - math.sqrt(max(0, corner ** 2 - (corner - e) ** 2))
+        return h
+    for side in (1, -1):
+        for y in ys:
+            h = hw(y)
+            for i in range(nx2):
+                u = -cos(pi * i / nx); e = min((1 - abs(u)) * h, y - y0, y1 - y); k = math.sqrt(max(0, 1 - (1 - min(1, e / edge)) ** 2))
+                v.append((u * h, y, top(y) - thick / 2 + side * thick / 2 * (.15 + .85 * k) + (puff * min(1, max(0, e - 1.6) / 3) if side > 0 else 0)))
+    n = len(ys); N = n * nx2
+    for j in range(n - 1):
+        for i in range(nx):
+            a, b, c, d2 = j * nx2 + i, j * nx2 + i + 1, (j + 1) * nx2 + i + 1, (j + 1) * nx2 + i; f += [(a, b, c), (a, c, d2), (a + N, c + N, b + N), (a + N, d2 + N, c + N)]
+        for i in (0, nx):
+            a, d2 = j * nx2 + i, (j + 1) * nx2 + i; f += [(a, d2, d2 + N), (a, d2 + N, a + N)] if i == 0 else [(a, d2 + N, d2), (a, a + N, d2 + N)]
+    for j in (0, n - 1):
+        for i in range(nx): a, b = j * nx2 + i, j * nx2 + i + 1; f += [(a, a + N, b + N), (a, b + N, b)] if j == 0 else [(a, b + N, a + N), (a, b, b + N)]
+    v, f = np.array(v), np.array(f)
+    if under is None: add(name, v, f, mat, sharp=50)
+    else: up = (f < N).all(1); add(name, v, f[up], under, sharp=50); add(name, v, f[~up], mat, sharp=50)
+def stitches(name, pts, z, step=1.7, long=.98, r=.17, down=False):
+    L = LineString(pts); n = int(L.length / step)
+    for i in range(n):
+        q0, q1 = L.interpolate((i + .5) * step - long / 2), L.interpolate((i + .5) * step + long / 2); a = math.atan2(q1.y - q0.y, q1.x - q0.x); v, f = [], []; m = 6
+        for k, (t, rr) in enumerate(((-.5, .25), (-.32, 1), (.32, 1), (.5, .25))):
+            for j in range(m): b = pi * j / (m - 1); v.append((t * long, rr * r * cos(b), rr * r * sin(b)))
+        for k in range(3):
+            for j in range(m - 1): A0 = k * m + j; f += [(A0, A0 + m, A0 + m + 1), (A0, A0 + m + 1, A0 + 1)]
+        v = np.array(v); f = np.array(f); cx, cy = (q0.x + q1.x) / 2, (q0.y + q1.y) / 2; zz = z(cx, cy) if callable(z) else z
+        w = np.stack([v[:, 0] * cos(a) - v[:, 1] * sin(a) + cx, v[:, 0] * sin(a) + v[:, 1] * cos(a) + cy, v[:, 2] * (-1 if down else 1) + zz], 1); add(name, w, f if down else f[:, ::-1], 'stitch', sharp=80)
+for sy, L in ((1, 74), (-1, 96)):
+    half = lambda y: 9.55 - 1.5 * min(1, (abs(y) - 21) / 40); top = lambda y: .3 - 5.2 * (1 - math.exp(-(abs(y) - 21) / 9))
+    if sy > 0: sheet('strap', half, 21.3, L, top, 2.6, 'leather', ny=46, puff=.7, corner=2)
+    else: sheet('strap', half, -L, -21.3, top, 2.6, 'leather', ny=60, puff=.7, corner=6)
+    for sx in (1, -1): stitches('strap', [(sx * (half(y) - 1.15), y) for y in np.linspace(sy * 23, sy * (L - 5), 40)], lambda x, y: top(y) + .10)
+    stitches('strap', [(-7.4, sy * 23.2), (7.4, sy * 23.2)], lambda x, y: top(y) + .10)
+# roll: base with a suede lining, and a flap whose outside carries the name. The flap is bent by the page.
+sheet('roll', lambda y: 33, -52, 40, lambda y: 0, 2.4, 'leather', 'suede', ny=30, nx=22, corner=5, edge=1.2)
+e = 1.9; stitches('roll', list(Polygon([(-33, 40), (-33, -52), (33, -52), (33, 40)]).buffer(-5 - 0).buffer(5 - e, quad_segs=6).exterior.coords), .05)
+for y in (-43,): plate('roll', box(-26, y - 4, 26, y + 4).buffer(1.5), 0, .9, 'leather', .4); stitches('roll', list(box(-26, y - 4, 26, y + 4).buffer(.4).exterior.coords), .92)
+sheet('pillow', lambda y: 15.5, -29, 29, lambda y: 9.4, 9.6, 'suede', ny=24, nx=20, corner=4, edge=4.5)
+sheet('flap', lambda y: 33, 0, 128, lambda y: 0, 2.2, 'leather', 'suede', ny=110, nx=22, corner=5, edge=1.1)
+stitches('flap', [(-33 + e, 2), (-33 + e, 122), (-27.5, 126), (27.5, 126), (33 - e, 122), (33 - e, 2)], -2.25, down=True); stitches('flap', [(-33 + e, 2), (-33 + e, 122), (-27.5, 126), (27.5, 126), (33 - e, 122), (33 - e, 2)], .05)
+text('_', 'HOROLOGY LAB', 0, 0, 0, 5.2, track=1.1, mat='ink', h=.06)
+for q in P.pop('_'): P['flap'].append((q[0] * (1, -1, -1) + (0, 79, -2.24), q[1] * (1, -1, -1), q[2], q[3], q[4]))
+lathe('_', [(4.2, 0), (4.2, .5), (3.9, .8), (2.9, .8), (2.7, .65), (0, .65)], 'gold', n=48)
+for q in P.pop('_'): P['flap'].append((q[0] * (1, -1, -1) + (0, 118, -2.2), q[1] * (1, -1, -1), q[2], (0, 118), q[4])); 
+
 # ---- write ----------------------------------------------------------------
-meta, blob, tot = {}, [], [0, 0]; S = 1200
-VB, IB = [], []; nv = ni = 0
+meta, blob, tot = {}, [], [0, 0]; S = 240
+S_FINE = 1200; VB, IB = [], []; nv = ni = 0
 for name, ps in P.items():
     i0 = ni
     for pos, nor, mat, cen, tri in ps:
-        a = np.zeros(len(pos), dtype=[('p', '<i2', 3), ('m', 'u1'), ('x', 'u1'), ('n', 'i1', 4), ('c', '<i2', 2)]); a['p'] = np.round(pos * S); a['m'] = mat; a['n'][:, :3] = np.round(nor * 127); a['c'] = np.round(np.array(cen) * S)
+        a = np.zeros(len(pos), dtype=[('p', '<i2', 3), ('m', 'u1'), ('x', 'u1'), ('n', 'i1', 4), ('c', '<i2', 2)]); S = 240 if name in ('strap', 'roll', 'flap', 'pillow') else S_FINE; a['p'] = np.round(pos * S); a['m'] = mat; a['n'][:, :3] = np.round(nor * 127); a['c'] = np.round(np.array(cen) * S)
         assert np.abs(pos).max() * S < 32767, name
         VB.append(a.tobytes()); IB.append((tri + nv).astype('<u4').ravel()); nv += len(pos); ni += tri.size
     top = max(q[0][:, 2].max() for q in ps); meta[name] = [i0, ni - i0, round(float(top), 2)]
-json.dump({'scale': S, 'verts': nv, 'parts': meta}, open('src/parts.json', 'w')); open('src/parts.bin', 'wb').write(b''.join(VB) + np.concatenate(IB).tobytes())
+json.dump({'scale': S_FINE, 'coarse': 240, 'verts': nv, 'parts': meta}, open('src/parts.json', 'w')); open('src/parts.bin', 'wb').write(b''.join(VB) + np.concatenate(IB).tobytes())
 print(nv, 'verts', ni // 3, 'tris'); print({k: v[1] // 3 for k, v in meta.items()})

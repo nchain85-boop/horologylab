@@ -1,0 +1,5 @@
+import { test } from 'node:test'; import a from 'node:assert/strict'; import { price, weeks, pounds, bars, zone, number } from '../src/shop.js'; import { WORDS } from '../src/words.js';
+test('prices and weeks', () => { a.equal(price(0, 0), 18400); a.equal(price(1, 1), 32600); a.equal(weeks(1, 1), 15); a.equal(pounds(18400), '\u00a318,400'); a.equal(pounds(900), '\u00a3900'); });
+test('pressure', () => { a.equal(bars(0), 1); a.equal(bars(300), 31); a.deepEqual([0, 20, 100, 250, 300].map(zone), [0, 1, 2, 3, 4]); });
+test('watch numbers stay in range and stay put', () => { for (let s = 0; s < 500; s++) { const n = number(s * 7919, s % 3, s % 2); a.ok(n >= 1 && n <= 72); a.equal(n, number(s * 7919, s % 3, s % 2)); } });
+test('both languages say everything', () => { const walk = (x, y, p) => { a.equal(typeof x, typeof y, p); if (x && typeof x === 'object') { a.deepEqual(Object.keys(x), Object.keys(y), p); for (const k in x) walk(x[k], y[k], p + '.' + k); } }; walk(WORDS.en, WORDS.zh, 'words'); });

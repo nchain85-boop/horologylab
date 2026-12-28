@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <title>Horology Lab</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="A ticking tourbillon in 3D. Look through the loupe, wind the crown, slow it down and turn the lights off. A concept site.">
 <meta name="theme-color" content="#f6f7f9">
 <style>
 @font-face{font-family:Archivo;src:url(data:font/woff2;base64,__ARCHIVO__) format("woff2");font-weight:100 900;font-stretch:62% 125%}
 @font-face{font-family:Martian;src:url(data:font/woff2;base64,__MARTIAN__) format("woff2");font-weight:100 800;font-stretch:75% 112%}
-:root{color-scheme:light;--ink:#111827;--soft:#475064;--rule:rgba(17,24,39,.22);--bg:#f6f7f9;--cell:rgba(248,249,250,.86);--on:#111827;--onink:#f8f9fa;--blue:#1d4ed8;--brass:#b45309}
-.dark{color-scheme:dark;--ink:#dbe6ee;--soft:#a3b2c0;--rule:rgba(190,215,232,.26);--bg:#07090e;--cell:rgba(9,12,18,.82);--on:#7df0d0;--onink:#04120e;--blue:#7df0d0;--brass:#7df0d0}
+@font-face{font-family:NotoSC;src:url(data:font/woff2;base64,__ZH__) format("woff2");font-weight:100 900}
+:root{color-scheme:light;--ink:#111827;--soft:#475064;--rule:rgba(17,24,39,.22);--bg:#f6f7f9;--cell:rgba(248,249,250,.95);--on:#111827;--onink:#f8f9fa;--blue:#1d4ed8;--brass:#b45309}
+.dark{color-scheme:dark;--ink:#dbe6ee;--soft:#a3b2c0;--rule:rgba(190,215,232,.26);--bg:#07090e;--cell:rgba(9,12,18,.93);--on:#7df0d0;--onink:#04120e;--blue:#7df0d0;--brass:#7df0d0}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 14px/1.35 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 14px/1.35 Archivo,NotoSC,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .6s}
-header{transition:background .3s}.close header{background:var(--cell)}
+header{transition:background .12s}.close header,html:not([data-sheet="1"]) header{background:var(--cell);box-shadow:0 1px var(--rule)}
 .ready #gl{opacity:1}.lens #gl{cursor:none}
 button{font:inherit;color:inherit;background:none;border:0;border-radius:0;cursor:pointer;min-height:48px;padding:0 10px;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 header{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 16px;pointer-events:none}
-header>*{pointer-events:auto}
+header>*{pointer-events:auto}header>div{gap:2px}
 h1{font:inherit;font-size:17px;font-weight:650;font-stretch:118%;margin:0;pointer-events:none}
-#sound{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+header>div{display:flex}.text{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #crown{position:fixed;left:0;top:0;width:var(--cw,80px);height:var(--ch,120px);margin:calc(var(--ch,120px)/-2) 0 0 calc(var(--cw,80px)/-2);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #crown.on{cursor:grabbing}
 #hint{position:fixed;left:0;top:0;white-space:nowrap;pointer-events:none;transition:opacity .3s;font-size:14px;line-height:1.2;text-align:right}
@@ -32,9 +33,9 @@ h1{font:inherit;font-size:17px;font-weight:650;font-stretch:118%;margin:0;pointe
 /* the panel is the title block of the drawing */
 #block{position:fixed;left:10px;right:10px;bottom:max(8px,env(safe-area-inset-bottom));background:var(--cell);border:1px solid var(--rule)}
 .row{display:flex;border-bottom:1px solid var(--rule)}.row>*+*{border-left:1px solid var(--rule)}
-.num{font-family:Martian,ui-monospace,monospace;font-variant-numeric:tabular-nums;font-stretch:88%}
+.num{font-family:Martian,NotoSC,ui-monospace,monospace;font-variant-numeric:tabular-nums;font-stretch:88%}
 #time{flex:none;width:124px;padding:9px 10px 8px;font-size:19px;line-height:1.2;font-weight:480}
-#time small{display:block;font:500 12.5px/1.3 Archivo,sans-serif;font-stretch:100%;color:var(--soft);margin-top:3px}
+#time small{display:block;font:500 12.5px/1.3 Archivo,NotoSC,sans-serif;font-stretch:100%;color:var(--soft);margin-top:3px}
 #part{flex:1;min-width:0;margin:0;padding:8px 10px;height:60px;font-size:13px;line-height:1.3;color:var(--soft)}
 #part b{display:block;font-weight:650;font-size:14px;color:var(--ink)}
 #power{display:block;padding:8px 10px 9px}
@@ -46,16 +47,40 @@ h1{font:inherit;font-size:17px;font-weight:650;font-stretch:118%;margin:0;pointe
 #trace{flex:1;min-width:0;height:51px;width:0;display:block}
 #rate dl{flex:none;width:158px;margin:0;padding:7px 10px;display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:12.5px;align-content:center}
 #rate dt{color:var(--soft)}#rate dd{margin:0;text-align:right;font-size:12px}
-.keys{border:0}.keys button{flex:1;white-space:nowrap;font-weight:560;padding:0 4px;transition:background .12s,color .12s}
+.keys+.keys{border-bottom:1px solid var(--rule)}.keys{border-bottom:1px solid var(--rule)}.keys button{flex:1;white-space:nowrap;font-weight:560;padding:0 4px;transition:background .12s,color .12s}
 .keys button[aria-pressed=true]{background:var(--on);color:var(--onink)}
-.keys+.keys{border-top:1px solid var(--rule)}
-#note{margin:0;padding:6px 10px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--soft)}
+.pick{align-items:stretch}.pick span{flex:none;width:56px;align-self:center;padding-left:10px;color:var(--soft);font-size:13px;border:0!important}.pick button{flex:1;padding:0 4px;white-space:nowrap;font-weight:560}.pick button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.slow1{display:none}.go{background:var(--on);color:var(--onink);font-weight:620;padding:0 18px;white-space:nowrap}.wide{flex:1}.buy{justify-content:space-between;align-items:center}.buy>*+*{border:0}.buy .num,.buy .say{padding-left:10px}.buy .num{font-size:19px}.buy .say{font-size:13px;color:var(--soft)}
+.slide{padding:0 14px}input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:50px;margin:0;background:linear-gradient(var(--brass) 0 0) 0 50%/calc(var(--v,0)*100%) 3px no-repeat,linear-gradient(var(--rule) 0 0) 0 50%/100% 1px no-repeat,repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc((100% - 1px)/30)) 0 50%/100% 11px no-repeat;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:34px;background:var(--on);border:0;border-radius:2px;box-shadow:inset 0 0 0 1px var(--on),inset 5px 0 0 -1px var(--on),inset -5px 0 0 -1px var(--on),inset 0 0 0 20px var(--on)}input[type=range]::-moz-range-thumb{width:22px;height:34px;background:var(--on);border:0;border-radius:2px}
+.deep{justify-content:space-between;align-items:baseline;padding:9px 10px 6px;border:0}.deep>*+*{border:0!important}#metres{font-size:26px;line-height:1.1}#bars{font-size:14px;color:var(--soft)}
+.seals{padding:10px;gap:14px;font-size:13px;align-items:center}.seals>*+*{border:0!important}.seals b{font-weight:650;margin-right:auto}.seals span::before{content:"";display:inline-block;width:9px;height:9px;border:2.5px solid #e8590c;border-radius:50%;margin-right:5px}
+.sheet{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;padding:9px 10px;font-size:13.5px}.sheet>*+*{border:0!important}.sheet dt{color:var(--soft)}.sheet dd{margin:0;text-align:right;font-weight:560}
+#tabs{display:flex;padding:0 2px}#tabs button{flex:1 1 auto;padding:0 5px;font-size:13.5px;color:var(--soft);white-space:nowrap;box-shadow:none}#tabs button[aria-selected=true]{color:var(--ink);font-weight:680;box-shadow:inset 0 3px var(--ink)}
+#note{margin:0;padding:5px 10px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--soft)}
 #perf{position:fixed;left:8px;top:54px;margin:0;font:12px/1.4 monospace;background:#fff;color:#000;padding:4px 6px;pointer-events:none;max-width:90vw;white-space:pre-wrap}
 #still{display:none}
-.flat #gl,.flat #hint,.flat .g3{display:none}.flat #still{display:block;position:fixed;left:50%;top:calc(50% - 150px);width:min(92vw,60vh);transform:translate(-50%,-50%)}.flat #crown{right:12px;left:auto;top:70px;margin:0;border:1px solid var(--ink);display:grid;place-items:center;height:52px}
+.flat #gl,.flat #hint,.flat .g3{display:none}.flat #still{display:block;mask-image:linear-gradient(#0000,#000 12% 84%,#0000);position:fixed;left:50%;top:calc(50% - 150px);width:min(92vw,60vh);transform:translate(-50%,-50%)}.flat #crown{right:12px;left:auto;top:70px;margin:0;border:1px solid var(--ink);display:grid;place-items:center;height:52px}
 .flat #crown::after{content:"Wind"}
-@media(max-height:700px) and (max-width:759px){#rate,#note{display:none}.keys button{min-height:44px}#part{height:64px;padding:5px 10px}}
-@media(min-width:760px) and (min-aspect-ratio:1/1){
+/* phones: a sheet that sits on the bottom edge, tabs under the thumb, one row of choices at a time */
+@media(max-width:759px),(max-height:500px){
+ #block{left:0;right:0;bottom:0;border-width:1px 0 0;background:color-mix(in srgb,var(--bg) 97%,transparent);padding-bottom:env(safe-area-inset-bottom)}
+ header{padding:2px 4px 2px 16px}h1{font-size:16px}header .text{min-height:46px;padding:0 10px}
+ #note{position:fixed;top:40px;left:16px;padding:0;border:0;font-size:12px;pointer-events:none}
+ html:not([data-sheet="1"]) header,.close header{padding-bottom:16px}
+ #part{height:auto;min-height:56px;font-size:13.5px;padding:8px 14px}#part b{font-size:15px}#time{width:122px;padding:9px 6px 7px 14px}
+ html:not([data-sheet="1"]) #time{display:none}html:not([data-sheet="1"]) #part{border:0}[data-sheet="2"] #first{display:none}
+ #power{padding:9px 14px 10px}#rate,#s1 .speed,#s2 .keys,#s3 .say,.seals{display:none}
+ #s1 .slow1{display:block}#tabs{padding-bottom:2px}#tabs button{min-height:54px;font-size:14px}#tabs button[aria-selected=true]{box-shadow:inset 0 3px var(--ink)}
+ button:active{opacity:.7}.keys button,.pick button{min-height:52px;font-size:14px}.pick span{width:54px;padding-left:14px}.go{min-height:54px;font-size:15px}.buy .num{padding-left:14px;font-size:21px}
+ #s3{display:flex;border-bottom:1px solid var(--rule)}#s3[hidden]{display:none}#s3 .slide{flex:1;border:0;padding:0 16px}#s3 .buy{border:0}#s3 .go{width:118px}
+ .deep{padding:4px 14px 0}.slide{padding:0 16px}input[type=range]{height:56px}input[type=range]::-webkit-slider-thumb{width:28px;height:40px}
+ .sheet{grid-template-columns:1fr 1fr;gap:7px 14px;padding:6px 14px 10px;font-size:14px}.sheet dt{display:none}.sheet dd{text-align:left}.sheet dd:nth-of-type(even){text-align:right}
+}
+@media(max-width:759px) and (min-height:800px){#rate{display:flex}}
+/* phone held sideways: the sheet moves to the right-hand side */
+@media(max-height:500px) and (orientation:landscape){#block{left:auto;width:min(340px,46vw);top:0;border-width:0 0 0 1px;display:flex;flex-direction:column;justify-content:flex-end;padding-right:env(safe-area-inset-right)}header{left:auto;width:min(340px,46vw);z-index:1}header .text{padding:0 8px}h1{font-size:15px}#note{position:absolute;top:44px;left:16px}html:not([data-sheet="1"]) header{background:none;box-shadow:none}#tabs button{padding:0 3px;font-size:13px}.flat #still{left:calc(50% - min(170px,23vw));top:50%;width:min(50vw,96vh)}.flat #crown{right:calc(min(340px,46vw) + 12px);top:12px}}
+@media(min-width:760px) and (min-aspect-ratio:1/1) and (min-height:501px){
  header{padding:14px 18px 0 26px}h1{font-size:21px}
  #block{left:auto;right:26px;bottom:26px;width:372px}#time{font-size:20px}
 }
@@ -64,16 +89,38 @@ h1{font:inherit;font-size:17px;font-weight:650;font-stretch:118%;margin:0;pointe
 <body>
 <img id="still" alt="An open-worked mechanical watch movement with a tourbillon at six o'clock" __STILL__>
 <canvas id="gl" aria-label="A ticking mechanical watch movement"></canvas>
-<header><h1>Horology Lab</h1><button id="sound" aria-pressed="false">Sound off</button></header>
-<div id="crown" role="slider" tabindex="0" aria-label="Winding crown" aria-valuemin="0" aria-valuemax="72"></div>
-<div id="hint">Drag up<br>to wind</div>
-<section id="block" aria-label="Movement readings and controls">
- <div class="row"><div id="time" class="num"><span id="hms">00:00:00</span><small id="pace">On your clock</small></div><p id="part"></p></div>
- <div class="row" style="display:block"><div id="power"><p><span id="ptext">Mainspring</span><span class="num" id="hours"></span></p><div id="gauge"><div id="bar"></div></div></div></div>
- <div class="row" id="rate"><canvas id="trace" aria-hidden="true"></canvas><dl><dt>Rate</dt><dd class="num" id="rs"></dd><dt>Swing</dt><dd class="num" id="amp"></dd></dl></div>
- <div class="row keys" role="group" aria-label="Speed"><button id="full" aria-pressed="true">Full speed</button><button id="slow" aria-pressed="false">Ten times slower</button></div>
- <div class="row keys"><button id="near" class="g3" aria-pressed="false">Close up</button><button id="loupe" class="g3" aria-pressed="true">Loupe</button><button id="dark" aria-pressed="false">Lights off</button></div>
- <p id="note">A concept by Tidewright. Nothing here is for sale.</p>
+<header><h1>Horology Lab</h1><div><button id="lang" class="text" data-t="lang"></button><button id="sound" class="text" aria-pressed="false"></button></div></header>
+<div id="crown" role="slider" tabindex="0" data-l="crownLabel" aria-valuemin="0" aria-valuemax="72"></div>
+<div id="hint" data-t="wind"></div>
+<section id="block">
+ <div class="row" id="first"><div id="time" class="num"><span id="hms">00:00:00</span><small id="pace"></small></div><p id="part"></p></div>
+ <div id="s1" role="tabpanel" aria-labelledby="t1">
+  <div class="row" style="display:block"><div id="power"><p><span id="ptext"></span><span class="num" id="hours"></span></p><div id="gauge"><div id="bar"></div></div></div></div>
+  <div class="row" id="rate"><canvas id="trace" aria-hidden="true"></canvas><dl><dt data-t="rate"></dt><dd class="num" id="rs"></dd><dt data-t="swing"></dt><dd class="num" id="amp"></dd></dl></div>
+  <div class="row keys speed" role="group" data-l="speed"><button id="full" aria-pressed="true" data-t="fast"></button><button id="slow" aria-pressed="false" data-t="slow"></button></div>
+  <div class="row keys"><button id="slow1" class="slow1" aria-pressed="false" data-t="slowShort"></button><button id="near" class="g3" aria-pressed="false" data-t="near"></button><button id="loupe" class="g3" aria-pressed="true" data-t="loupe"></button><button id="dark" aria-pressed="false" data-t="dark"></button></div>
+ </div>
+ <div id="s2" role="tabpanel" aria-labelledby="t2" hidden>
+  <div class="row pick" id="cases" role="group" data-l="caseName"><span data-t="caseName"></span><button></button><button></button><button></button></div>
+  <div class="row pick" id="dials" role="group" data-l="dialName"><span data-t="dialName"></span><button></button><button></button><button></button></div>
+  <div class="row keys"><button id="loupe2" class="g3" aria-pressed="true" data-t="loupe"></button><button id="dark2" aria-pressed="false" data-t="dark"></button></div>
+  <div class="row buy"><span class="num" id="cost"></span><button id="lay" class="go" data-t="lay"></button></div>
+ </div>
+ <div id="s3" role="tabpanel" aria-labelledby="t3" hidden>
+  <div class="row slide"><input type="range" id="apart" min="0" max="100" step="1" value="0" data-l="apart"></div>
+  <div class="row buy"><span class="say" data-t="apartHint"></span><button id="pull" class="go"></button></div>
+ </div>
+ <div id="s4" role="tabpanel" aria-labelledby="t4" hidden>
+  <div class="row deep"><span class="num" id="metres"></span><span class="num" id="bars"></span></div>
+  <div class="row slide"><input type="range" id="depth" min="0" max="300" step="1" value="0" data-l="depth"></div>
+  <div class="row seals"><b data-t="seals"></b><span data-t="sealNames.0"></span><span data-t="sealNames.1"></span><span data-t="sealNames.2"></span></div>
+ </div>
+ <div id="s5" role="tabpanel" aria-labelledby="t5" hidden>
+  <dl class="row sheet"><dt data-t="sheet.move"></dt><dd id="o-move"></dd><dt data-t="sheet.case"></dt><dd id="o-case"></dd><dt data-t="sheet.dial"></dt><dd id="o-dial"></dd><dt data-t="sheet.no"></dt><dd id="o-no"></dd><dt data-t="sheet.when"></dt><dd id="o-when"></dd><dt data-t="sheet.price"></dt><dd id="o-price" class="num"></dd></dl>
+  <div class="row"><button id="reserve" class="go wide"></button></div>
+ </div>
+ <div id="tabs" role="tablist" data-l="tabsLabel"><button role="tab" id="t1" aria-controls="s1" data-t="tabs.0"></button><button role="tab" id="t2" aria-controls="s2" data-t="tabs.1"></button><button role="tab" id="t3" aria-controls="s3" data-t="tabs.2"></button><button role="tab" id="t4" aria-controls="s4" data-t="tabs.3"></button><button role="tab" id="t5" aria-controls="s5" data-t="tabs.4"></button></div>
+ <p id="note" data-t="note"></p>
 </section>
 <div id="live" class="sr" aria-live="polite"></div>
 <script>__JS__</script>
