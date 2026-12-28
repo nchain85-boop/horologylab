@@ -1,0 +1,17 @@
+import { test } from 'node:test'; import a from 'node:assert/strict'; import { readFileSync } from 'node:fs'; import { build } from 'esbuild';
+await build({ entryPoints: ['src/clock.js'], bundle: true, format: 'esm', outfile: 'dist/clock.test.mjs', logLevel: 'error' });
+const { L, AT, ESC, PAL, angles, stepped, spring, runDown, swing, tension, FULL } = await import('../dist/clock.test.mjs');
+const TAU = 2 * Math.PI, near = (x, y, e = 1e-6) => a.ok(Math.abs(x - y) < e, `${x} vs ${y}`), D = 180 / Math.PI;
+test('cage turns once a minute, clockwise, in 480 steps', () => { near(angles(60.05, 0, 300).cage - angles(.05, 0, 300).cage, -TAU); near((angles(1.05, 0, 0).cage - angles(.05, 0, 0).cage) * D, -6); });
+test('centre wheel turns once an hour, barrel once in ten hours', () => { near(angles(3600.05, 0, 0).centre - angles(.05, 0, 0).centre, -TAU, 1e-4); near(angles(36000.05, 0, 0).barrel - angles(.05, 0, 0).barrel, TAU, 1e-3); });
+test('hands agree with the clock', () => { const t = angles(3 * 3600 + 30 * 60, 0, 0); near(t.hour * D, -105); near(((t.minute * D) % 360 + 360) % 360, 180); });
+test('seconds pointer sits at 12 on the minute', () => near(((angles(60.05, 0, 0).cage * D + 180) % 360 + 360) % 360, 90, 1e-6));
+test('nothing jumps at midnight', () => { const x = angles(86400.05, 0, 0), y = angles(.05, 0, 0); for (const k of ['cage', 'third', 'centre']) near(Math.sin((x[k] - y[k]) / 2), 0, 1e-6); });
+test('escape wheel: one tooth every two beats, locked on a jewel at rest', () => { for (let i = 0; i < 12; i++) { const s = (i + .8) / 8, e = angles(s, 0, 0); const tooth = 2 * Math.PI / L.ESC_T, lock = Math.PI + (i % 2 ? L.LOCK : -L.LOCK); near(Math.sin((e.escape - lock) / tooth * Math.PI), 0, 1e-4); } });
+test('escape pinion keeps pace with the escape wheel', () => { const p = angles(.1, 0, 0), q = angles(5.1, 0, 0); near(q.escape - p.escape, -TAU); near(q.escpinion - p.escpinion, -TAU, 1e-6); });
+test('meshing wheels sit at the right distance', () => { const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]); near(d(AT.barrel, AT.centre), (L.NB + L.PC) * L.MB / 2, 1e-9); near(d(AT.third, AT.cage), (L.NT + L.PK) * L.MT / 2, 1e-9); near(d(AT.inter, AT.crownwheel), (L.NI + L.NW) * L.MR / 2, 1e-9); a.ok(PAL > 1.5 && PAL < ESC); });
+test('meshing teeth move together', () => { const t = angles(10.05, 0, 0), u = angles(40.05, 0, 0); near((u.third - t.third) * L.NT, -(u.cage - t.cage) * L.PK, 1e-6); });
+test('spring keeps its length and never crosses the walls', () => { const s0 = spring(0); for (const h of [0, 10, 36, 60, 72]) { const s = spring(h); near(s.length, s0.length, .02); near(s.extra, h / 10, .01); let last = 0; for (let i = 0; i <= 300; i++) { const r = s.at(i / 300 * s.T); a.ok(r > L.SPRING.ra && r <= L.SPRING.rb, `${h}h r ${r}`); a.ok(r > last); last = r; } } });
+test('reserve runs down while away and never goes below empty', () => { near(runDown(41, 24 * 3600e3), 17); a.equal(runDown(10, 1e12), 0); a.equal(runDown(10, -500), 10); });
+test('swing and tension', () => { a.equal(swing(0), 0); a.ok(swing(72) > 295 && swing(72) < 315); a.ok(swing(1) < swing(20)); a.ok(tension(FULL) > 2 && tension(0) === 1); });
+test('steps are sharp', () => { near(stepped(5.9), 5); near(stepped(6.5), 6); });

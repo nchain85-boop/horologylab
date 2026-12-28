@@ -1,0 +1,8 @@
+// node tools/sound.mjs   renders the sounds to numbers: how loud, how alike, and is it silent in between
+import { createRequire } from 'node:module'; import a from 'node:assert/strict'; const { chromium } = createRequire('/opt/node-tools/')('playwright');
+const b = await chromium.launch(), p = await b.newPage(); await p.goto('file:///home/user/horologylab/dist/index.html?hold&flat'); await p.waitForSelector('html.ready');
+const r = await p.evaluate(async () => { let ctx; window.AudioContext = class extends OfflineAudioContext { constructor() { super(1, 48000 * 4, 48000); ctx = this; } get state() { return 'running'; } resume() { return Promise.resolve(); } };
+  const A = __lab.A; await A.start(); for (let i = 0; i < 16; i++) A.tick(1 + i / 8, i & 1, .16, 1); const d = (await ctx.startRendering()).getChannelData(0), pk = (s, e) => { let m = 0; for (let i = s * 48000 | 0; i < e * 48000; i++) m = Math.max(m, Math.abs(d[i])); return m; };
+  const at = []; for (let i = 0; i < 16; i++) { let m = 0, w = 0; const s = (1 + i / 8) * 48000 - 100; for (let j = s | 0; j < s + 3000; j++) if (Math.abs(d[j]) > m) { m = Math.abs(d[j]); w = j; } at.push(w / 48000 - 1 - i / 8); }
+  return { before: pk(.2, .99), ticks: Array.from({ length: 16 }, (_, i) => +pk(1 + i / 8, 1.1 + i / 8).toFixed(4)), gaps: Array.from({ length: 15 }, (_, i) => pk(1.06 + i / 8, 1.12 + i / 8)), after: pk(3.1, 4), at: at.map(x => +(x * 1000).toFixed(1)) }; });
+console.log(r); a.equal(r.before, 0); a.equal(r.after, 0); a.ok(Math.max(...r.gaps) < 1e-3, 'silent between ticks'); a.ok(new Set(r.ticks).size > 12, 'no two ticks the same'); a.ok(Math.max(...r.ticks) < .12, 'quiet'); console.log('sound OK'); await b.close();

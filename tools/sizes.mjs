@@ -1,0 +1,9 @@
+// node tools/sizes.mjs [flat]   nothing overlaps, spills or gets too small at any screen size
+import { createRequire } from 'node:module'; import a from 'node:assert/strict'; const { chromium } = createRequire('/opt/node-tools/')('playwright');
+const flat = process.argv[2] === 'flat' ? '&flat' : '', b = await chromium.launch({ args: ['--ignore-gpu-blocklist'], env: { ...process.env, CHROMIUM_WEBGL_RENDERER: 'lavapipe' } }), p = await b.newPage(), bad = [];
+await p.goto('file:///home/user/horologylab/dist/index.html?hold&q=.5' + flat); await p.waitForSelector('html.ready');
+for (const [w, h] of [[390, 844], [390, 700], [360, 640], [375, 667], [412, 740], [412, 915], [820, 1180], [760, 560], [1280, 720], [1440, 900], [1920, 1080]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400); const o = await p.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), hit = (x, y) => x.right > y.left && y.right > x.left && x.bottom > y.top && y.bottom > x.top, bl = R('#block');
+  const small = [...document.querySelectorAll('button,[role=slider]')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && (e.offsetHeight < 44 || e.offsetWidth < 44)).map(e => e.id), cut = [...document.querySelectorAll('button,#part,#time,#power p')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.id || e.className);
+  return { small, cut, crown: hit(R('#crown'), bl), off: bl.top < 0 || bl.right > innerWidth || R('#crown').right > innerWidth + 1, side: document.documentElement.scrollWidth > innerWidth, head: hit(R('#hint'), R('#sound')) }; });
+  try { a.deepEqual(o, { small: [], cut: [], crown: false, off: false, side: false, head: false }); } catch { bad.push(`${w}x${h} ${JSON.stringify(o)}`); } if (!flat) await p.screenshot({ path: `shots/s-${w}x${h}.png` }); }
+console.log(bad.length ? bad.join('\n') : 'sizes OK'); await b.close();

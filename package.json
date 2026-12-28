@@ -1,0 +1,1 @@
+{"name":"horologylab","version":"0.1.0","type":"module","private":true,"scripts":{"test":"node --test tests/*.mjs","build":"node --test tests/*.mjs && node build.mjs"},"devDependencies":{"@fontsource-variable/archivo":"^6.0.1","@fontsource-variable/martian-mono":"^6.0.1","esbuild":"^0.28.2"}}

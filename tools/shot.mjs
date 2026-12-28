@@ -1,0 +1,6 @@
+// node tools/shot.mjs out w h dpr query [js...]  each js runs, then one picture is taken
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/')('playwright');
+const [out, w, h, d, q, ...js] = process.argv.slice(2); const b = await chromium.launch({ args: ['--ignore-gpu-blocklist'], env: { ...process.env, CHROMIUM_WEBGL_RENDERER: 'lavapipe' } }); const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +d, hasTouch: +w < 700, isMobile: +w < 700 }); const p = await c.newPage();
+p.on('console', m => ['error', 'warning'].includes(m.type()) && !/ReadPixels/.test(m.text()) && console.log(m.type(), m.text().slice(0, 1500))); p.on('pageerror', e => console.log('PAGEERR', e.message));
+const t0 = Date.now(); await p.goto('file:///home/user/horologylab/dist/index.html?hold&q=1&' + q); await p.waitForSelector('html.ready', { timeout: 110000 }); console.log('ready', Date.now() - t0, await p.evaluate(() => document.documentElement.className));
+let i = 0; for (const s of js.length ? js : ['0']) { const t = Date.now(); await p.evaluate(s + ';document.documentElement.classList.contains("flat")||__lab.draw()'); await p.waitForTimeout(700); await p.screenshot({ path: `${out}${js.length > 1 ? '-' + i : ''}.png`, timeout: 90000 }); i++; console.log('shot', Date.now() - t); } await b.close();
